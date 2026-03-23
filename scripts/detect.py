@@ -165,30 +165,6 @@ def homography_jacobian(H: np.ndarray, u: float, v: float) -> np.ndarray:
 
 
 def get_orientation(contour, H: np.ndarray, cx: int, cy: int) -> tuple[float, tuple[int, int]]:
-    """
-    Compute a consistent short-axis orientation angle in robot frame.
-
-    Returns
-    -------
-    angle_deg : float
-        Angle from robot-frame +X axis, CCW positive, in (-180°, +180°].
-        Camera is mounted 90° CCW so +X in robot frame runs "up" in the image.
-    px_tip : (int, int)
-        Pixel coordinate of the orientation line tip for drawing.
-
-    Steps
-    -----
-    1. minAreaRect → identify the short axis in pixel space.
-       OpenCV's `angle` is measured to the edge that goes along `width`.
-       If width < height the short side IS width, so its direction is
-       already at `angle`; otherwise the short side is height, which is
-       perpendicular (+90°).
-    2. Build two candidate unit vectors (±short axis) in pixel space.
-    3. Map each through the Jacobian → robot-frame direction vectors.
-    4. Pick the candidate whose robot-frame Y component is positive
-       (tie-breaker: positive-Y convention agreed with user).
-    5. atan2 in robot frame → angle from +X axis.
-    """
     rect = cv2.minAreaRect(contour)
     (_, _), (w, h), cv_angle_deg = rect
 
